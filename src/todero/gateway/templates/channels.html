@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Todero - Channels{% endblock %}
+{% block content %}
+<h2>Channels</h2>
+<a href="/dashboard">&larr; Back to Dashboard</a>
+
+<article style="margin-top:16px;">
+    <header><h3>Telegram</h3></header>
+    {% if channel.status == 'running' %}
+    <p>
+        <span class="badge badge-ok">Running</span>
+        {% if channel.bot_username %}@{{ channel.bot_username }}{% endif %}
+    </p>
+    <form method="post" action="/api/channels/telegram/stop">
+        <button type="submit" class="outline secondary">Stop Channel</button>
+    </form>
+    {% elif channel.status == 'error' %}
+    <p><span class="badge badge-error">Error</span></p>
+    <form method="post" action="/api/channels/telegram">
+        <label>Bot Token <input type="password" name="bot_token" required placeholder="123456:ABC-DEF..."></label>
+        <button type="submit">Retry</button>
+    </form>
+    {% else %}
+    <p><span class="badge badge-off">{{ channel.status|title if channel.configured else 'Not Configured' }}</span></p>
+    <form method="post" action="/api/channels/telegram">
+        <label>Bot Token <input type="password" name="bot_token" required placeholder="123456:ABC-DEF..."></label>
+        <button type="submit">Start Channel</button>
+    </form>
+    {% endif %}
+</article>
+{% endblock %}

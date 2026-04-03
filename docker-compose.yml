@@ -1,0 +1,26 @@
+services:
+  todero:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - vespa
+    restart: unless-stopped
+
+  vespa:
+    image: vespaengine/vespa:latest
+    volumes:
+      - ./data/vespa:/opt/vespa/var
+    ports:
+      - "8080:8080"
+      - "19071:19071"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:19071/state/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped

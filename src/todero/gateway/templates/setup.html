@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Todero - Setup{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h2>Welcome to Todero</h2>
+        <p>Set a master password to encrypt your service credentials.</p>
+    </header>
+    <form method="post" action="/setup">
+        <label for="password">Master Password</label>
+        <input type="password" id="password" name="password" required minlength="8" placeholder="Enter master password">
+        <label for="confirm">Confirm Password</label>
+        <input type="password" id="confirm" name="confirm" required minlength="8" placeholder="Confirm master password">
+        <button type="submit">Initialize Todero</button>
+    </form>
+    {% if error %}
+    <div class="flash flash-error">{{ error }}</div>
+    {% endif %}
+</article>
+{% endblock %}

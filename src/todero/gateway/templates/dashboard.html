@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Todero - Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="status-grid">
+    <!-- Services -->
+    <article>
+        <header><h3>Services</h3></header>
+        {% for svc in services %}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span><strong>{{ svc.type|title }}</strong> — {{ svc.name or 'unnamed' }}</span>
+            {% if svc.status == 'active' %}
+            <span class="badge badge-ok">Connected</span>
+            {% elif svc.status == 'auth_failed' %}
+            <span class="badge badge-error">Auth Failed</span>
+            {% else %}
+            <span class="badge badge-off">Disabled</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% if not services %}
+        <p>No services connected.</p>
+        {% endif %}
+        <a href="/services/connect/github" role="button" class="outline">Connect Service</a>
+    </article>
+
+    <!-- Channels -->
+    <article>
+        <header><h3>Channels</h3></header>
+        {% if channel.configured %}
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>Telegram</strong> {% if channel.bot_username %}@{{ channel.bot_username }}{% endif %}</span>
+            {% if channel.status == 'running' %}
+            <span class="badge badge-ok">Running</span>
+            {% elif channel.status == 'error' %}
+            <span class="badge badge-error">Error</span>
+            {% else %}
+            <span class="badge badge-off">{{ channel.status|title }}</span>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No channels configured.</p>
+        {% endif %}
+        <a href="/channels" role="button" class="outline">Manage Channels</a>
+    </article>
+</div>
+
+<div class="status-grid" style="margin-top:16px;">
+    <!-- Tasks -->
+    <article>
+        <header><h3>Scheduled Tasks ({{ tasks|length }})</h3></header>
+        {% if tasks %}
+        <table>
+            <thead><tr><th>Name</th><th>Schedule</th><th>Status</th><th>Last Run</th></tr></thead>
+            <tbody>
+            {% for t in tasks %}
+            <tr>
+                <td>{{ t.name }}</td>
+                <td>{{ t.schedule_type }}: {{ t.schedule_value }}</td>
+                <td>{{ t.status }}</td>
+                <td>{{ t.last_run_at or 'never' }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No scheduled tasks.</p>
+        {% endif %}
+    </article>
+
+    <!-- Rules -->
+    <article>
+        <header><h3>Automation Rules ({{ rules|length }})</h3></header>
+        {% if rules %}
+        <table>
+            <thead><tr><th>Name</th><th>Condition</th><th>Status</th><th>Triggers</th></tr></thead>
+            <tbody>
+            {% for r in rules %}
+            <tr>
+                <td>{{ r.name }}</td>
+                <td>{{ r.trigger_condition }}</td>
+                <td>{{ r.status }}</td>
+                <td>{{ r.trigger_count }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No automation rules.</p>
+        {% endif %}
+    </article>
+</div>
+
+<!-- Audit Log -->
+<article style="margin-top:16px;">
+    <header><h3>Recent Activity</h3></header>
+    {% if audit %}
+    <table>
+        <thead><tr><th>Time</th><th>Type</th><th>Summary</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for e in audit %}
+        <tr>
+            <td>{{ e.timestamp[:19] }}</td>
+            <td>{{ e.action_type }}</td>
+            <td>{{ e.summary }}</td>
+            <td>{{ e.status }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No activity yet.</p>
+    {% endif %}
+</article>
+{% endblock %}

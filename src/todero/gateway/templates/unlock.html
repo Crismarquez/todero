@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Todero - Unlock{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h2>Unlock Todero</h2>
+        <p>Enter your master password to unlock the vault.</p>
+    </header>
+    <form method="post" action="/unlock">
+        <label for="password">Master Password</label>
+        <input type="password" id="password" name="password" required placeholder="Enter master password">
+        <button type="submit">Unlock</button>
+    </form>
+    {% if error %}
+    <div class="flash flash-error">{{ error }}</div>
+    {% endif %}
+</article>
+{% endblock %}

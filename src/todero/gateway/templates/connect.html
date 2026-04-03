@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Todero - Connect {{ service_type|title }}{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h2>Connect {{ service_type|title }}</h2>
+        <a href="/dashboard">&larr; Back to Dashboard</a>
+    </header>
+
+    {% if service_type == 'email' %}
+    <p>Connect Gmail via OAuth (recommended) or manual IMAP/SMTP credentials.</p>
+    <a href="/api/oauth/gmail/start" role="button">Connect with Google OAuth</a>
+    <details>
+        <summary>Manual credentials (IMAP/SMTP)</summary>
+        <form method="post" action="/api/services">
+            <input type="hidden" name="service_type" value="email">
+            <label>Display Name <input type="text" name="display_name" required placeholder="My Gmail"></label>
+            <label>Username/Email <input type="email" name="username" required></label>
+            <label>Password / App Password <input type="password" name="password" required></label>
+            <label>IMAP Host <input type="text" name="imap_host" value="imap.gmail.com"></label>
+            <label>SMTP Host <input type="text" name="smtp_host" value="smtp.gmail.com"></label>
+            <button type="submit">Connect</button>
+        </form>
+    </details>
+
+    {% elif service_type == 'github' %}
+    <p>Connect GitHub with a Personal Access Token or OAuth.</p>
+    {% if has_github_oauth %}
+    <a href="/api/oauth/github/start" role="button">Connect with GitHub OAuth</a>
+    <p>Or use a Personal Access Token:</p>
+    {% endif %}
+    <form method="post" action="/api/services">
+        <input type="hidden" name="service_type" value="github">
+        <label>Display Name <input type="text" name="display_name" required placeholder="todero-bot"></label>
+        <label>Personal Access Token <input type="password" name="token" required placeholder="ghp_..."></label>
+        <button type="submit">Connect</button>
+    </form>
+
+    {% elif service_type == 'notion' %}
+    <p>Connect Notion via OAuth.</p>
+    {% if has_notion_oauth %}
+    <a href="/api/oauth/notion/start" role="button">Connect with Notion OAuth</a>
+    {% else %}
+    <p>Set NOTION_CLIENT_ID and NOTION_CLIENT_SECRET in .env to enable OAuth.</p>
+    <form method="post" action="/api/services">
+        <input type="hidden" name="service_type" value="notion">
+        <label>Display Name <input type="text" name="display_name" required placeholder="My Workspace"></label>
+        <label>Integration Token <input type="password" name="api_key" required placeholder="ntn_..."></label>
+        <button type="submit">Connect</button>
+    </form>
+    {% endif %}
+    {% endif %}
+
+    {% if error %}
+    <div class="flash flash-error">{{ error }}</div>
+    {% endif %}
+</article>
+{% endblock %}
